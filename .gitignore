@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+certs/
+uploads/
+playwright-report/
+test-results/
+*.log
+.DS_Store
+.vscode/

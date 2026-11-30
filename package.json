@@ -1,0 +1,42 @@
+{
+  "name": "flowly",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Flowly — трекер задач для проектной команды",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "npm run build -w @flowly/shared && npm run build -w @flowly/server && npm run build -w @flowly/web",
+    "dev": "concurrently -k -n server,web -c cyan,magenta \"npm:dev -w @flowly/server\" \"npm:dev -w @flowly/web\"",
+    "typecheck": "npm run typecheck -w @flowly/shared && npm run typecheck -w @flowly/server && npm run typecheck -w @flowly/web",
+    "test": "npm run test -w @flowly/server",
+    "test:coverage": "npm run test:coverage -w @flowly/server",
+    "test:e2e": "playwright test --config apps/web/playwright.config.ts",
+    "db:generate": "npm run db:generate -w @flowly/server",
+    "db:migrate": "npm run db:migrate -w @flowly/server",
+    "db:seed": "npm run db:seed -w @flowly/server",
+    "cert": "node apps/server/scripts/generate-dev-cert.mjs",
+    "docker:up": "docker compose up --build",
+    "docker:down": "docker compose down -v"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "concurrently": "^9.1.2",
+    "typescript": "^5.7.3"
+  },
+  "allowScripts": {
+    "@prisma/client@6.19.3": true,
+    "@prisma/engines@6.19.3": true,
+    "prisma@6.19.3": true,
+    "esbuild@0.27.7": true,
+    "esbuild@0.28.2": true,
+    "esbuild@0.21.5": true,
+    "@scarf/scarf@1.4.0": true
+  }
+}

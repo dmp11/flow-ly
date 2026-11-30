@@ -1,0 +1,43 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: flowly
+      POSTGRES_PASSWORD: flowly
+      POSTGRES_DB: flowly
+    volumes:
+      - flowly_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U flowly -d flowly"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  server:
+    build:
+      context: .
+      dockerfile: apps/server/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgresql://flowly:flowly@db:5432/flowly?schema=public
+      JWT_SECRET: ${JWT_SECRET:-change-me-before-deploy-please-very-long-secret}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-change-me-before-deploy-please-too-long-secret}
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      CORS_ORIGIN: ${CORS_ORIGIN:-*}
+      UPLOAD_DIR: /app/uploads
+      WEB_DIST: /app/apps/web/dist
+      LOG_LEVEL: info
+    ports:
+      - "3000:3000"
+    volumes:
+      - flowly_uploads:/app/uploads
+      - flowly_certs:/app/certs
+
+volumes:
+  flowly_pgdata:
+  flowly_uploads:
+  flowly_certs:
