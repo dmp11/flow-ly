@@ -227,6 +227,7 @@ run:
 | В логе | Причина | Решение |
 | --- | --- | --- |
 | `[db-check] FAILED (P2021)` / `The table public.User does not exist` | миграции не применились к этой БД | Проверить `DATABASE_URL` (та ли база и схема), перезапустить контейнер; при необходимости применить миграции вручную |
+| `Prisma Client could not locate the Query Engine for runtime "debian-openssl-3.0.x"` | Prisma-клиент сгенерирован под openssl 1.1.x | В `prisma/schema.prisma` должно быть `binaryTargets = ["native", "debian-openssl-3.0.x"]`, а в build-стадии Dockerfile установлен `openssl`. Пересобрать образ (`prisma generate` выполняется на сборке) |
 | `[start] migrations in image:` пусто | в собранный образ не попала папка `prisma/migrations` | Убедиться, что папка закоммичена в git и пересобрать проект |
 | `Can't reach database server` / `P1001` | неверный хост/порт или БД в другом регионе | Взять внутренний домен `cnpg-...-rw` из вкладки «Домены» БД, регион должен совпадать |
 | `Authentication failed` / `P1000` | неверный пользователь/пароль в `DATABASE_URL` | Пересоздать переменную, пароль из букв и цифр |
