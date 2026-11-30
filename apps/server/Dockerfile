@@ -16,7 +16,8 @@ COPY tsconfig.base.json ./
 
 RUN npm run build -w @flowly/shared
 RUN npm run build -w @flowly/server
-RUN npm run db:generate -w @flowly/server
+# DATABASE_URL нужен только для prisma generate; переменные Amvera/Compose доступны только в рантайме
+RUN DATABASE_URL="postgresql://dummy:dummy@localhost:5432/flowly?schema=public" npm run db:generate -w @flowly/server
 RUN npm run build -w @flowly/web
 
 FROM node:20-bookworm-slim AS runtime

@@ -1,0 +1,15 @@
+meta:
+  environment: docker
+  toolchain:
+    name: docker
+
+build:
+  # Путь относительно папки Code (корня репозитория)
+  dockerfile: apps/server/Dockerfile
+  skip: false
+
+run:
+  # Сервер читает PORT из окружения; задайте PORT=80 в переменных Amvera
+  containerPort: 80
+  # Постоянное хранилище для вложений; совпадает с UPLOAD_DIR в окружении
+  persistenceMount: /app/uploads
