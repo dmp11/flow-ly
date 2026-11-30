@@ -8,7 +8,7 @@ import {
 import { env } from '../env.js';
 import { asyncRoute } from '../middleware/error.js';
 import { requireAuth } from '../middleware/auth.js';
-import { authRateLimit } from '../middleware/rateLimit.js';
+import { authRateLimit, refreshRateLimit } from '../middleware/rateLimit.js';
 import * as auth from '../services/auth.service.js';
 import { ok } from '../utils/response.js';
 
@@ -32,10 +32,9 @@ function setRefreshCookie(res: Response, token: string): void {
 
 export const authRouter = Router();
 
-authRouter.use(authRateLimit);
-
 authRouter.post(
   '/register',
+  authRateLimit,
   asyncRoute(async (req, res) => {
     const result = await auth.register(registerSchema.parse(req.body));
     setRefreshCookie(res, result.refreshToken);
@@ -45,6 +44,7 @@ authRouter.post(
 
 authRouter.post(
   '/login',
+  authRateLimit,
   asyncRoute(async (req, res) => {
     const result = await auth.login(loginSchema.parse(req.body));
     setRefreshCookie(res, result.refreshToken);
@@ -54,6 +54,7 @@ authRouter.post(
 
 authRouter.post(
   '/refresh',
+  refreshRateLimit,
   asyncRoute(async (req, res) => {
     const result = await auth.refresh(refreshFrom(req));
     setRefreshCookie(res, result.refreshToken);
@@ -72,6 +73,7 @@ authRouter.post(
 
 authRouter.post(
   '/forgot-password',
+  authRateLimit,
   asyncRoute(async (req, res) => {
     const { email } = forgotPasswordSchema.parse(req.body);
     return ok(res, await auth.forgotPassword(email));
@@ -80,6 +82,7 @@ authRouter.post(
 
 authRouter.post(
   '/reset-password',
+  authRateLimit,
   asyncRoute(async (req, res) => {
     const { token, password } = resetPasswordSchema.parse(req.body);
     return ok(res, await auth.resetPassword(token, password));

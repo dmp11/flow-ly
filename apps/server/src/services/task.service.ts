@@ -83,6 +83,10 @@ async function getTaskOrThrow(taskId: string): Promise<TaskWithRelations> {
   return task;
 }
 
+export async function get(taskId: string): Promise<TaskDTO> {
+  return toTaskDTO(await getTaskOrThrow(taskId));
+}
+
 function change(field: string, from: unknown, to: unknown) {
   return { field, from, to };
 }

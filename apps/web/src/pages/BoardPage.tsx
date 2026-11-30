@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   DndContext,
   DragOverlay,
   PointerSensor,
   closestCorners,
+  useDroppable,
   useSensor,
   useSensors,
   type DragEndEvent,
@@ -28,6 +29,15 @@ type FilterState = {
 
 function canMutate(role: Role): boolean {
   return role === 'admin' || role === 'editor';
+}
+
+function ColumnList({ columnId, children }: { columnId: string; children: ReactNode }) {
+  const { setNodeRef, isOver } = useDroppable({ id: columnId });
+  return (
+    <div ref={setNodeRef} className={`column__list${isOver ? ' column__list--over' : ''}`}>
+      {children}
+    </div>
+  );
 }
 
 export function BoardPage() {
@@ -216,6 +226,35 @@ export function BoardPage() {
     }
   }
   
+  const handleTaskChanged = useCallback((updated: TaskDTO) => {
+    setBoard((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        columns: prev.columns.map((column) => ({
+          ...column,
+          tasks: column.tasks.some((task) => task.id === updated.id)
+            ? column.tasks.map((task) => (task.id === updated.id ? updated : task))
+            : column.tasks,
+        })),
+      };
+    });
+  }, []);
+
+  const handleTaskDeleted = useCallback((deletedId: string) => {
+    setSelectedTaskId(null);
+    setBoard((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        columns: prev.columns.map((column) => ({
+          ...column,
+          tasks: column.tasks.filter((task) => task.id !== deletedId),
+        })),
+      };
+    });
+  }, []);
+
   if (loading) return <div className="page"><p className="muted">Загружаем доску…</p></div>;
   if (!projectId) return <div className="page"><p className="field__error">Проект не выбран</p></div>;
   if (error && !board) return <div className="page"><p className="field__error">{error}</p><button className="btn" onClick={() => navigate('/projects')}>К проектам</button></div>;
@@ -300,12 +339,12 @@ export function BoardPage() {
                 <span className="mono column__count">{column.tasks.length}</span>
               </header>
               <SortableContext items={column.tasks.map((task) => task.id)} strategy={verticalListSortingStrategy}>
-                <div className="column__list">
+                <ColumnList columnId={column.id}>
                   {column.tasks.map((task) => (
                     <TaskCard key={task.id} task={task} onOpen={(taskId) => setSelectedTaskId(taskId)} disabled={!canMutate(board.role)} />
                   ))}
                   {column.tasks.length === 0 ? <p className="column__empty muted">{MICROCOPY.empty}</p> : null}
-                </div>
+                </ColumnList>
               </SortableContext>
               {canMutate(board.role) ? (
                 <button className="btn btn--ghost btn--sm column__add" type="button" onClick={() => void createTask(column.id)}>
@@ -324,33 +363,8 @@ export function BoardPage() {
           canEdit={canMutate(board.role)}
           canAdmin={board.role === 'admin'}
           onClose={() => setSelectedTaskId(null)}
-          onChanged={(updated) => {
-            setBoard((prev) => {
-              if (!prev) return prev;
-              return {
-                ...prev,
-                columns: prev.columns.map((column) => ({
-                  ...column,
-                  tasks: column.tasks.some((task) => task.id === updated.id)
-                    ? column.tasks.map((task) => (task.id === updated.id ? updated : task))
-                    : column.tasks,
-                })),
-              };
-            });
-          }}
-          onDeleted={(deletedId) => {
-            setSelectedTaskId(null);
-            setBoard((prev) => {
-              if (!prev) return prev;
-              return {
-                ...prev,
-                columns: prev.columns.map((column) => ({
-                  ...column,
-                  tasks: column.tasks.filter((task) => task.id !== deletedId),
-                })),
-              };
-            });
-          }}
+          onChanged={handleTaskChanged}
+          onDeleted={handleTaskDeleted}
         />
       ) : null}
     </div>

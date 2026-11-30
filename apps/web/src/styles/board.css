@@ -154,6 +154,12 @@
   min-height: 120px;
 }
 
+.column__list--over {
+  outline: 2px dashed var(--ink);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
 .column__empty {
   font-size: 13px;
   padding: 0.5rem;

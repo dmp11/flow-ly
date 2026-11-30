@@ -36,17 +36,11 @@ export function TaskModal({
   const [commentText, setCommentText] = useState('');
   const [newItemText, setNewItemText] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const onChangedRef = useRef(onChanged);
 
-  const loadTask = useCallback(async () => {
-    try {
-      const result = await apiRequest<TaskDTO>(`/api/tasks/${taskId}`);
-      setTask(result);
-      onChanged(result);
-    } catch (fetchError) {
-      const message = fetchError instanceof Error ? fetchError.message : 'Не получилось загрузить задачу';
-      setError(message);
-    }
-  }, [taskId, onChanged]);
+  useEffect(() => {
+    onChangedRef.current = onChanged;
+  }, [onChanged]);
 
   const loadComments = useCallback(async () => {
     const result = await apiRequest<CommentDTO[]>(`/api/tasks/${taskId}/comments`);
@@ -74,7 +68,7 @@ export function TaskModal({
         ]);
         if (!active) return;
         setTask(taskResult);
-        onChanged(taskResult);
+        onChangedRef.current(taskResult);
         await loadAttachments();
       } catch (fetchError) {
         if (!active) return;
@@ -87,7 +81,7 @@ export function TaskModal({
     return () => {
       active = false;
     };
-  }, [taskId, loadComments, loadAttachments, onChanged]);
+  }, [taskId, loadComments, loadAttachments]);
 
   useEffect(() => {
     if (tab === 'history' && history.length === 0) void loadHistory();
@@ -103,7 +97,7 @@ export function TaskModal({
         body: partial,
       });
       setTask(result.task);
-      onChanged(result.task);
+      onChangedRef.current(result.task);
     } catch (saveError) {
       const message = saveError instanceof Error ? saveError.message : 'Не получилось сохранить';
       setError(message);
@@ -120,7 +114,7 @@ export function TaskModal({
       });
       setComments((prev) => [...prev, result.comment]);
       setTask(result.task);
-      onChanged(result.task);
+      onChangedRef.current(result.task);
       setCommentText('');
     } catch (commentError) {
       const message = commentError instanceof Error ? commentError.message : 'Не получилось отправить';
@@ -137,7 +131,7 @@ export function TaskModal({
         body: { text },
       });
       setTask(result);
-      onChanged(result);
+      onChangedRef.current(result);
       setNewItemText('');
     } catch (checklistError) {
       const message = checklistError instanceof Error ? checklistError.message : 'Не получилось добавить';
@@ -153,7 +147,7 @@ export function TaskModal({
         body: { done: !item.done },
       });
       setTask(result);
-      onChanged(result);
+      onChangedRef.current(result);
     } catch (checklistError) {
       const message = checklistError instanceof Error ? checklistError.message : 'Не получилось обновить';
       setError(message);
@@ -184,7 +178,7 @@ export function TaskModal({
       await loadAttachments();
       const refreshedTask = await apiRequest<TaskDTO>(`/api/tasks/${taskId}`);
       setTask(refreshedTask);
-      onChanged(refreshedTask);
+      onChangedRef.current(refreshedTask);
     } catch (uploadError) {
       const message = uploadError instanceof Error ? uploadError.message : 'Не получилось загрузить файлы';
       setError(message);

@@ -41,6 +41,12 @@ tasksRouter.delete(
 );
 
 tasksRouter.get(
+  '/:id',
+  requireTaskRole(),
+  asyncRoute(async (req, res) => ok(res, await tasks.get(req.params.id))),
+);
+
+tasksRouter.get(
   '/:id/history',
   requireTaskRole(),
   asyncRoute(async (req, res) => ok(res, await tasks.history(req.params.id))),

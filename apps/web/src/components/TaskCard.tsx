@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { CSS } from '@dnd-kit/utilities';
 import { useSortable } from '@dnd-kit/sortable';
 import type { TaskDTO } from '@flowly/shared';
@@ -14,6 +15,13 @@ export function TaskCard({ task, onOpen, disabled }: TaskCardProps) {
     id: task.id,
     disabled,
   });
+  const draggedRef = useRef(false);
+  const listenersPointerDown = listeners?.onPointerDown;
+
+  // Клик после перетаскивания не должен открывать карточку
+  useEffect(() => {
+    if (isDragging) draggedRef.current = true;
+  }, [isDragging]);
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -31,7 +39,17 @@ export function TaskCard({ task, onOpen, disabled }: TaskCardProps) {
       data-id={task.id}
       {...attributes}
       {...listeners}
-      onDoubleClick={() => onOpen(task.id)}
+      onPointerDown={(event) => {
+        draggedRef.current = false;
+        listenersPointerDown?.(event);
+      }}
+      onClick={() => {
+        if (draggedRef.current) {
+          draggedRef.current = false;
+          return;
+        }
+        onOpen(task.id);
+      }}
       onKeyDown={(event) => {
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();

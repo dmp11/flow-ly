@@ -54,6 +54,12 @@ async function resolveTaskFromAttachment(req: Request, _res: Response, next: Nex
 }
 
 attachmentsRouter.get(
+  '/task/:taskId',
+  requireTaskRole(),
+  asyncRoute(async (req, res) => ok(res, await attachments.list(req.params.taskId))),
+);
+
+attachmentsRouter.get(
   '/:attachmentId/download',
   resolveTaskFromAttachment,
   requireTaskRole(),
