@@ -35,6 +35,7 @@ RUN npm ci --omit=dev --ignore-scripts -w @flowly/server -w @flowly/shared
 COPY --from=build /app/packages/shared/dist ./packages/shared/dist
 COPY --from=build /app/apps/server/dist ./apps/server/dist
 COPY --from=build /app/apps/server/prisma ./apps/server/prisma
+COPY --from=build /app/apps/server/scripts ./apps/server/scripts
 COPY --from=build /app/apps/web/dist ./apps/web/dist
 COPY --from=build /app/node_modules/.prisma ./node_modules/.prisma
 COPY --from=build /app/node_modules/@prisma ./node_modules/@prisma
@@ -43,4 +44,4 @@ RUN mkdir -p /app/uploads /app/certs
 
 WORKDIR /app/apps/server
 EXPOSE 3000
-CMD ["sh", "-c", "npx prisma migrate deploy && node dist/index.js"]
+CMD ["sh", "scripts/start.sh"]
