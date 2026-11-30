@@ -27,6 +27,27 @@ export function errorMiddleware(
     if (error.code === 'P2002') return fail(res, 409, 'Такое значение уже занято');
     if (error.code === 'P2025') return fail(res, 404, 'Запись не найдена или уже удалена');
     if (error.code === 'P2003') return fail(res, 400, 'Связанная запись не найдена');
+    if (error.code === 'P2021' || error.code === 'P2022') {
+      logger.error({ code: error.code, meta: error.meta, path: req.path }, 'database schema is not migrated');
+      return fail(
+        res,
+        503,
+        'База данных не готова: миграции не применены. Перезапустите контейнер и проверьте лог «Запуск»',
+        { code: error.code },
+      );
+    }
+  }
+
+  if (
+    error instanceof Prisma.PrismaClientInitializationError ||
+    (error instanceof Prisma.PrismaClientKnownRequestError && error.code.startsWith('P1'))
+  ) {
+    logger.error({ err: error, path: req.path }, 'database is unreachable');
+    return fail(
+      res,
+      503,
+      'Нет соединения с базой данных. Проверьте DATABASE_URL и что БД в том же регионе',
+    );
   }
 
   if (error instanceof SyntaxError && 'body' in error) {
